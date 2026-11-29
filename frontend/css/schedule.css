@@ -84,7 +84,7 @@
 .toggle-btn.is-selected {
   background-color: var(--color-primary);
   color: var(--color-surface);
-  /* border: 2px solid var(--color-primary); */
+  border: 1px solid transparent;
   box-shadow: none;
   font-weight: 600;
 }
