@@ -6,7 +6,6 @@
   <title>Расписание — Хаб 8К64</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/schedule.css">
-  <link rel="stylesheet" href="css/notes.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -31,10 +30,12 @@
       </div>
 
       <div class="subgroup-toggle" role="group" aria-label="Выбор подгруппы">
-        <button type="button" class="toggle-btn is-selected" disabled>Все</button>
-        <button type="button" class="toggle-btn" disabled>1</button>
-        <button type="button" class="toggle-btn" disabled>2</button>
+        <button type="button" class="toggle-btn is-selected" data-subgroup="all" aria-pressed="true">Все</button>
+        <button type="button" class="toggle-btn" data-subgroup="1" aria-pressed="false">1</button>
+        <button type="button" class="toggle-btn" data-subgroup="2" aria-pressed="false">2</button>
+        <button type="button" class="toggle-btn" data-subgroup="3" aria-pressed="false">3</button>
       </div>
+      <p class="subgroup-hint" id="subgroup-hint" hidden>На этой неделе подгруппы не отмечены — показаны все пары</p>
 
       <a id="ro-rasp-link" href="#" class="fallback-link" target="_blank" rel="noopener noreferrer">
         Открыть эту неделю на ro-rasp <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -90,7 +91,6 @@
 
   <!-- Скрипты подключаются строго в этом порядке -->
   <script src="js/config.js"></script>
-  <script src="js/notes.js"></script>
   <script src="js/schedule.js"></script>
 </body>
 </html>
