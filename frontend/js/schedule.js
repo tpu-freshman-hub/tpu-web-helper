@@ -369,7 +369,6 @@ async function loadWeek(number) {
     } finally {
         updateNavButtons();
     }
-}
 
 function updateNavButtons() {
     if (weeks.length === 0) {
