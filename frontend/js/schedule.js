@@ -66,7 +66,7 @@ function createSafeLink(text, url) {
     return a;
 }
 
-function createLessonCard(lesson) {
+function createLessonCard(lesson, date) {
     const template = document.querySelector('#lesson-template');
     const card = template.content.firstElementChild.cloneNode(true);
     
@@ -124,7 +124,7 @@ function createLessonCard(lesson) {
     } else {
         moodleBtn.hidden = true;
     }
-    
+    attachNote(card, noteKey(date, lesson.pair, lesson.discipline));
     return card;
 }
 
@@ -180,6 +180,7 @@ function renderWeek(weekData) {
     // --- Рендер табов и сбор данных для сетки ---
     const daysData = [];
     weekData.days.forEach((day, index) => {
+      
         const [y, m, d] = day.date.split('-').map(Number);
         const dateObj = new Date(y, m - 1, d);
         const dayName = DAYS_SHORT[dateObj.getDay()];
@@ -246,7 +247,7 @@ function renderWeek(weekData) {
                     currentSlot.dataset.pair = currentPair;
                     mobileDay.appendChild(currentSlot);
                 }
-                currentSlot.appendChild(createLessonCard(lesson));
+                currentSlot.appendChild(createLessonCard(lesson, day.date));
             });
         }
         els.weekContainer.appendChild(mobileDay);
@@ -293,7 +294,7 @@ function renderWeek(weekData) {
                 slot.className = 'slot';
                 slot.dataset.pair = pairNum;
                 dayLessons.forEach(lesson => {
-                    slot.appendChild(createLessonCard(lesson));
+                    slot.appendChild(createLessonCard(lesson, day.date));
                 });
                 cell.appendChild(slot);
             }
