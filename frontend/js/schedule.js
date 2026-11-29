@@ -331,6 +331,7 @@ async function loadWeek(number) {
         els.roRaspLink.href = raspUrl(number);
         els.errorRoRaspLink.href = raspUrl(number);
     }
+}
 
     // UI Loading state
     els.stateLoading.hidden = false;
