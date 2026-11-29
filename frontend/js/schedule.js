@@ -1,8 +1,8 @@
 'use strict';
 
 const MONTHS_GENITIVE = [
-  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
 ];
 const DAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const TYPE_LABELS = { lecture: 'ЛК', practice: 'ПР', lab: 'ЛБ', other: '—' };
@@ -39,10 +39,10 @@ function isLessonVisible(lesson) {
 // ------------------------------------
 
 function todayIso() {
-  const d = new Date();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${month}-${day}`;
+    const d = new Date();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${month}-${day}`;
 }
 
 function formatDateRange(startStr, endStr) {
@@ -55,12 +55,12 @@ function formatDateRange(startStr, endStr) {
 }
 
 function createSafeLink(text, url) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  a.textContent = text;
-  return a;
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = text;
+    return a;
 }
 
 // ИЗМЕНЕНО: Теперь функция принимает date
@@ -114,7 +114,8 @@ function createLessonCard(lesson, date) {
 }
 
 function isDesktopView() {
-  return window.matchMedia('(min-width: 768px)').matches;
+    // ИЗМЕНЕНО: 768px заменено на 1024px
+    return window.matchMedia('(min-width: 1024px)').matches;
 }
 
 function updateLayoutMode() {

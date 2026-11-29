@@ -6,6 +6,7 @@
   <title>Расписание — Хаб 8К64</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/schedule.css">
+  <link rel="stylesheet" href="css/notes.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -24,9 +25,9 @@
       <h1 class="week-info" id="week-info">Загрузка…</h1>
       
       <div class="week-nav">
-        <button type="button" class="btn btn--outline" disabled>← пред. неделя</button>
-        <button type="button" class="btn btn--primary" disabled>Сегодня</button>
-        <button type="button" class="btn btn--outline" disabled>след. неделя →</button>
+        <button id="week-prev" class="btn">← пред. неделя</button>
+        <button id="week-today" class="btn">Сегодня</button>
+        <button id="week-next" class="btn">след. неделя →</button>
       </div>
 
       <div class="subgroup-toggle" role="group" aria-label="Выбор подгруппы">
@@ -91,6 +92,7 @@
 
   <!-- Скрипты подключаются строго в этом порядке -->
   <script src="js/config.js"></script>
+  <script src="js/notes.js"></script>
   <script src="js/schedule.js"></script>
 </body>
 </html>
