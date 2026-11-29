@@ -16,7 +16,7 @@ function todayIso() {
 function formatDateRange(startStr, endStr) {
   const [y1, m1, d1] = startStr.split('-').map(Number);
   const [y2, m2, d2] = endStr.split('-').map(Number);
-
+  
   const month1 = MONTHS_GENITIVE[m1 - 1];
   const month2 = MONTHS_GENITIVE[m2 - 1];
 
@@ -72,17 +72,15 @@ function createLessonCard(lesson, date) {
     teachersList.hidden = true;
   }
 
-  // --- ИЗМЕНЕНИЕ: Обработка аудиторий ---
+  // --- Обработка аудиторий ---
   const roomsList = card.querySelector('.lesson__rooms');
-  // Проверяем, есть ли массив rooms и не пустой ли он
   if (lesson.rooms && Array.isArray(lesson.rooms) && lesson.rooms.length > 0) {
     lesson.rooms.forEach(r => {
       const li = document.createElement('li');
-      // r может быть объектом или строкой, в данном JSON это строки
       if (typeof r === 'object' && r.url) {
-        li.appendChild(createSafeLink(r.name, r.url));
+         li.appendChild(createSafeLink(r.name, r.url));
       } else {
-        li.textContent = r;
+         li.textContent = r;
       }
       roomsList.appendChild(li);
     });
@@ -98,8 +96,6 @@ function createLessonCard(lesson, date) {
     moodleBtn.hidden = true;
   }
 
-  attachNote(card, noteKey(date, lesson.pair, lesson.discipline));
-
   return card;
 }
 
@@ -113,18 +109,28 @@ function updateLayoutMode() {
 
   if (isDesktopView()) {
     weekContainer.classList.add('is-desktop-grid');
-    // На десктопе скрываем активные классы мобильных табов, чтобы не мешали
+    // На десктопе скрываем активные классы мобильных табов, чтобы стили сетки работали корректно
     document.querySelectorAll('.mobile-day').forEach(d => d.classList.remove('is-selected'));
   } else {
     weekContainer.classList.remove('is-desktop-grid');
-    // Возвращаем видимость выбранному дню на мобильном
-    const activeTab = document.querySelector('.day-tab.is-selected');
+    
+    // Пытаемся найти уже активный таб
+    let activeTab = document.querySelector('.day-tab.is-selected');
+    
+    // Если активного таба нет (страховка), берем первый
+    if (!activeTab) {
+        activeTab = document.querySelector('.day-tab');
+        if (activeTab) {
+            activeTab.classList.add('is-selected');
+        }
+    }
+
     if (activeTab) {
       const date = activeTab.dataset.date;
       const daySection = document.querySelector(`.mobile-day[data-date="${date}"]`);
-
-      document.querySelector(`.mobile-day[data-date="${date}"]`);
-      if (daySection) daySection.classList.add('is-selected');
+      if (daySection) {
+          daySection.classList.add('is-selected');
+      }
     }
   }
 }
@@ -163,7 +169,6 @@ async function initSchedule() {
   showLoading();
 
   try {
-    // Примечание: функции weeksUrl() и scheduleUrl() должны быть определены в config.js
     const weeksResponse = await fetch(weeksUrl());
     if (!weeksResponse.ok) throw new Error(`Ошибка загрузки недель: ${weeksResponse.status}`);
     const weeksData = await weeksResponse.json();
@@ -183,7 +188,7 @@ async function initSchedule() {
 
     const today = todayIso();
     let defaultDateToSelect = weekData.days[0]?.date;
-    let todayIndex = -1; // Индекс сегодняшнего дня для подсветки колонки
+    let todayIndex = -1; 
 
     // --- Создаём заголовки для десктопной сетки ---
     const headerRow = document.createElement('div');
@@ -193,7 +198,7 @@ async function initSchedule() {
 
     // --- Рендер табов и сбор данных для сетки ---
     const daysData = [];
-
+    
     weekData.days.forEach((day, index) => {
       const [y, m, d] = day.date.split('-').map(Number);
       const dateObj = new Date(y, m - 1, d);
@@ -203,14 +208,13 @@ async function initSchedule() {
       // Заголовок колонки (Десктоп)
       const headerCell = document.createElement('div');
       headerCell.className = 'grid-cell day-header';
-
-      // --- ИЗМЕНЕНИЕ: Подсветка заголовка колонки сегодня ---
+      
       if (day.date === today) {
         headerCell.classList.add('is-today-header');
         todayIndex = index;
         defaultDateToSelect = day.date;
       }
-
+      
       headerCell.textContent = `${dayName} ${tabTextDate}`;
       headerRow.appendChild(headerCell);
 
@@ -220,8 +224,7 @@ async function initSchedule() {
       tabBtn.className = 'day-tab';
       tabBtn.dataset.date = day.date;
       tabBtn.innerHTML = `<span class="day-tab__name">${dayName}</span><span class="day-tab__date">${tabTextDate}</span>`;
-
-      // --- ИЗМЕНЕНИЕ: Подсветка таба сегодня ---
+      
       if (day.date === today) {
         tabBtn.classList.add('is-today');
         defaultDateToSelect = day.date;
@@ -232,9 +235,8 @@ async function initSchedule() {
 
         const clickedDate = e.currentTarget.dataset.date;
         document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('is-selected'));
-
         document.querySelectorAll('.mobile-day').forEach(d => d.classList.remove('is-selected'));
-
+        
         e.currentTarget.classList.add('is-selected');
         const targetDay = document.querySelector(`.mobile-day[data-date="${clickedDate}"]`);
         if (targetDay) targetDay.classList.add('is-selected');
@@ -270,7 +272,7 @@ async function initSchedule() {
             currentSlot.dataset.pair = currentPair;
             mobileDay.appendChild(currentSlot);
           }
-          currentSlot.appendChild(createLessonCard(lesson, day.date));
+          currentSlot.appendChild(createLessonCard(lesson));
         });
       }
 
@@ -284,7 +286,7 @@ async function initSchedule() {
         allPairs.add(lesson.pair);
       });
     });
-
+    
     const sortedPairs = Array.from(allPairs).sort((a, b) => a - b);
 
     sortedPairs.forEach(pairNum => {
@@ -295,7 +297,7 @@ async function initSchedule() {
       // Ячейка времени
       const timeCell = document.createElement('div');
       timeCell.className = 'grid-cell time-cell';
-
+      
       let timeText = `${pairNum} пара`;
       for (const day of daysData) {
         const lesson = day.lessons.find(l => l.pair === pairNum);
@@ -311,26 +313,25 @@ async function initSchedule() {
       daysData.forEach((day, colIndex) => {
         const cell = document.createElement('div');
         cell.className = 'grid-cell day-cell';
-
-        // --- ИЗМЕНЕНИЕ: Подсветка всей колонки сегодняшнего дня ---
+        
         if (colIndex === todayIndex) {
-          cell.classList.add('is-today-column');
+           cell.classList.add('is-today-column');
         }
-
+        
         const dayLessons = day.lessons.filter(l => l.pair === pairNum);
-
+        
         if (dayLessons.length > 0) {
           const slot = document.createElement('div');
           slot.className = 'slot';
           slot.dataset.pair = pairNum;
-
+          
           dayLessons.forEach(lesson => {
-            slot.appendChild(createLessonCard(lesson, day.date));
+            slot.appendChild(createLessonCard(lesson));
           });
-
+          
           cell.appendChild(slot);
         }
-
+        
         row.appendChild(cell);
       });
 
@@ -339,14 +340,16 @@ async function initSchedule() {
 
     updateLayoutMode();
 
-    // Активация таба по умолчанию (если мы не на десктопе)
-    if (!isDesktopView()) {
-      const defaultTab = dayTabs.querySelector(`.day-tab[data-date="${defaultDateToSelect}"]`);
-      const defaultDay = weekContainer.querySelector(`.mobile-day[data-date="${defaultDateToSelect}"]`);
-      if (defaultTab && defaultDay) {
-        defaultTab.classList.add('is-selected');
-        defaultDay.classList.add('is-selected');
-      }
+    // --- ИСПРАВЛЕНИЕ: Активация таба по умолчанию ВСЕГДА ---
+    // Мы делаем это независимо от текущей ширины экрана.
+    // Если сейчас Desktop: классы добавятся, но CSS их скроет/игнорирует из-за .is-desktop-grid.
+    // Если потом сузить окно: updateLayoutMode увидит .is-selected и покажет нужный день.
+    const defaultTab = dayTabs.querySelector(`.day-tab[data-date="${defaultDateToSelect}"]`);
+    const defaultDay = weekContainer.querySelector(`.mobile-day[data-date="${defaultDateToSelect}"]`);
+    
+    if (defaultTab && defaultDay) {
+      defaultTab.classList.add('is-selected');
+      defaultDay.classList.add('is-selected');
     }
 
     window.addEventListener('resize', updateLayoutMode);
