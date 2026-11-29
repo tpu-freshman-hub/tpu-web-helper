@@ -286,14 +286,15 @@ function renderWeek(weekData) {
     weekContainer.appendChild(row);
   });
 
-  updateLayoutMode();
-
   const defaultTab = dayTabs.querySelector(`.day-tab[data-date="${defaultDateToSelect}"]`);
   const defaultDay = weekContainer.querySelector(`.mobile-day[data-date="${defaultDateToSelect}"]`);
+
   if (defaultTab && defaultDay) {
     defaultTab.classList.add('is-selected');
     defaultDay.classList.add('is-selected');
   }
+
+  updateLayoutMode();
 }
 
 async function initSchedule() {
