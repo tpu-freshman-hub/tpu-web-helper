@@ -219,9 +219,27 @@ function renderWeek(weekData) {
 
     const today = todayIso();
     // 3. Восстанавливаем выбранный день
-    let defaultDateToSelect = selectedDate && weekData.days.some(d => d.date === selectedDate)
-        ? selectedDate
-        : (weekData.days.find(d => d.date === today)?.date || weekData.days[0]?.date);
+  let defaultDateToSelect = weekData.days[0]?.date; // По умолчанию первый день
+
+  if (selectedDate) {
+    // 1. Если такая дата есть в этой неделе — берем её
+    if (weekData.days.some(d => d.date === selectedDate)) {
+      defaultDateToSelect = selectedDate;
+    } else {
+      // 2. Если даты нет (перелистнули неделю), ищем день с таким же днем недели (например, среду)
+      const oldDayOfWeek = new Date(selectedDate).getDay();
+      const sameDayOfWeek = weekData.days.find(d => {
+        const [y, m, day] = d.date.split('-').map(Number);
+        return new Date(y, m - 1, day).getDay() === oldDayOfWeek;
+      });
+      if (sameDayOfWeek) {
+        defaultDateToSelect = sameDayOfWeek.date;
+      }
+    }
+  } else {
+    // 3. Если ничего не выбрано — берем сегодня или понедельник
+    defaultDateToSelect = weekData.days.find(d => d.date === today)?.date || weekData.days[0]?.date;
+  }
 
     let todayIndex = -1;
 
