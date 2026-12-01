@@ -245,7 +245,7 @@ function renderWeek(weekData) {
         const headerCell = document.createElement('div');
         headerCell.className = 'grid-cell day-header';
         if (day.date === today) {
-            headerCell.classList.add('is-today-header'); // Оставил ваш класс из 1-го файла
+            headerCell.classList.add('is-today'); // Оставил ваш класс из 1-го файла
             todayIndex = index;
         }
         headerCell.textContent = `${dayName} ${tabTextDate}`;
