@@ -11,10 +11,9 @@ const TYPE_TITLES = { lecture: 'Лекция', practice: 'Практика', lab
 // --- Фильтр по подгруппам ---
 const SUBGROUP_KEY = 'hub8k64:subgroup';
 const SUBGROUP_VALUES = ['all', '1', '2', '3'];
-const SELECTED_DATE_KEY = 'hub8k64:selected-date';
 
 let selectedSubgroup = loadSubgroup();
-let selectedDate = loadSelectedDate(); // Загружаем сохраненный день
+let selectedDate = null; 
 let currentWeekData = null; 
 
 // Состояние недель
@@ -51,24 +50,6 @@ function saveSubgroup(value) {
     try {
         localStorage.setItem(SUBGROUP_KEY, value);
     } catch (error) {}
-}
-
-function loadSelectedDate() {
-    try {
-        return localStorage.getItem(SELECTED_DATE_KEY);
-    } catch (e) {
-        return null;
-    }
-}
-
-function saveSelectedDate(date) {
-    try {
-        if (date) {
-            localStorage.setItem(SELECTED_DATE_KEY, date);
-        } else {
-            localStorage.removeItem(SELECTED_DATE_KEY);
-        }
-    } catch (e) {}
 }
 
 // --- Общие утилиты ---
@@ -198,7 +179,7 @@ function updateLayoutMode() {
     }
 }
 
-// --- Отрисовка недели (объединенная) ---
+// --- Отрисовка недели ---
 function renderWeek(weekData) {
     if (!weekData) return;
 
@@ -218,7 +199,8 @@ function renderWeek(weekData) {
     els.dayTabs.innerHTML = '';
 
     const today = todayIso();
-    // 3. Восстанавливаем выбранный день
+    
+    // 3. Выбираем день для показа (если selectedDate задан, и он есть в неделе — берем его, иначе сегодня/пн)
     let defaultDateToSelect = selectedDate && weekData.days.some(d => d.date === selectedDate)
         ? selectedDate
         : (weekData.days.find(d => d.date === today)?.date || weekData.days[0]?.date);
@@ -245,7 +227,8 @@ function renderWeek(weekData) {
         const headerCell = document.createElement('div');
         headerCell.className = 'grid-cell day-header';
         if (day.date === today) {
-            headerCell.classList.add('is-today'); // Оставил ваш класс из 1-го файла
+            // ❗ ИСПРАВЛЕНО: вернули класс is-today
+            headerCell.classList.add('is-today'); 
             todayIndex = index;
         }
         headerCell.textContent = `${dayName} ${tabTextDate}`;
@@ -265,7 +248,6 @@ function renderWeek(weekData) {
         tabBtn.addEventListener('click', (e) => {
             if (isDesktopView()) return;
             selectedDate = e.currentTarget.dataset.date;
-            saveSelectedDate(selectedDate); // Сохраняем день в localStorage
             
             document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('is-selected'));
             document.querySelectorAll('.mobile-day').forEach(d => d.classList.remove('is-selected'));
@@ -348,7 +330,7 @@ function renderWeek(weekData) {
         els.weekContainer.appendChild(row);
     });
 
-    // Активируем нужный таб (сначала ставим класс, потом обновляем раскладку!)
+    // Активируем нужный таб
     const defaultTab = els.dayTabs.querySelector(`.day-tab[data-date="${defaultDateToSelect}"]`);
     const defaultDay = els.weekContainer.querySelector(`.mobile-day[data-date="${defaultDateToSelect}"]`);
     if (defaultTab && defaultDay) {
@@ -365,6 +347,8 @@ async function loadWeek(number) {
     
     shownWeekNumber = number;
     
+    selectedDate = null; 
+
     // Обновляем заголовок
     const weekMeta = weeks.find(w => w.number === number);
     if (weekMeta) {
@@ -392,7 +376,7 @@ async function loadWeek(number) {
         if (!response.ok) throw new Error(`Ошибка загрузки расписания: ${response.status}`);
         
         const weekData = await response.json();
-        currentWeekData = weekData; // Сохраняем для фильтра
+        currentWeekData = weekData; 
         
         if (weekData.rasp_url) {
             els.roRaspLink.href = weekData.rasp_url;
@@ -431,13 +415,12 @@ function updateNavButtons() {
 
 // --- Инициализация ---
 async function init() {
-    // Навешиваем обработчики на подгруппы
     document.querySelectorAll('.toggle-btn[data-subgroup]').forEach(btn => {
         btn.addEventListener('click', () => {
             selectedSubgroup = btn.dataset.subgroup;
             saveSubgroup(selectedSubgroup);
             if (currentWeekData) {
-                renderWeek(currentWeekData); // Перерисовываем без fetch
+                renderWeek(currentWeekData);
             }
         });
     });
@@ -454,7 +437,6 @@ async function init() {
             todayWeekNumber = weeks[0].number;
         }
 
-        // Обработчики кнопок навигации
         if (els.btnPrev) {
             els.btnPrev.addEventListener('click', () => {
                 if (shownWeekNumber > weeks[0].number) loadWeek(shownWeekNumber - 1);
@@ -469,7 +451,15 @@ async function init() {
         
         if (els.btnToday) {
             els.btnToday.addEventListener('click', () => {
-                loadWeek(todayWeekNumber);
+                
+                selectedDate = null; 
+                if (shownWeekNumber === todayWeekNumber) {
+                  
+                    renderWeek(currentWeekData);
+                } else {
+                 
+                    loadWeek(todayWeekNumber);
+                }
             });
         }
 
