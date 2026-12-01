@@ -227,7 +227,6 @@ function renderWeek(weekData) {
         const headerCell = document.createElement('div');
         headerCell.className = 'grid-cell day-header';
         if (day.date === today) {
-            // ❗ ИСПРАВЛЕНО: вернули класс is-today
             headerCell.classList.add('is-today'); 
             todayIndex = index;
         }
