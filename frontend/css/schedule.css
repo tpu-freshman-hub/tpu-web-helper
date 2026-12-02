@@ -79,15 +79,17 @@
 }
 
 .toggle-btn {
-    flex: 1;
-    border: none;
-    background-color: transparent;
+  background-color: var(--color-surface);
+  flex: 1;
+  border: 1px solid var(--color-text-muted);
 }
 
 .toggle-btn.is-selected {
-    background-color: var(--color-surface);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    font-weight: 600;
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+  border: 1px solid transparent;
+  box-shadow: none;
+  font-weight: 600;
 }
 
 .fallback-link {

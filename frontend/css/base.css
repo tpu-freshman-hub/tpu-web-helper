@@ -115,6 +115,19 @@ body {
 .site-nav__link[aria-current="page"]:hover {
   background-color: rgba(52, 152, 219, 0.15);
 }
+.subgroup-toggle {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap; /* Запрещаем перенос, если очень тесно */
+  width: 100%;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 8px 2px; /* Уменьшаем отступы для мобильных */
+  font-size: 14px;
+  min-width: 0; /* Позволяем кнопкам сжиматься */
+}
 
 @keyframes fadeIn {
   from {
