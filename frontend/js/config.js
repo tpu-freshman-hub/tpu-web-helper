@@ -1,6 +1,6 @@
 // Источник данных для фронта.
 // true — читаем моки из frontend/mock/, false — ходим в настоящий API.
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 function weeksUrl() {
   return USE_MOCK ? 'mock/weeks.json' : '/api/weeks';
